@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video to Audio Converter</title>
+    <link rel="stylesheet" href="css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box }
+        body {
+            background: url('https://i.postimg.cc/cJccwsRc/Screenshot-2025-0831-121433.png') no-repeat center center fixed;
+            background-size: cover;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex-grow: 1;
+            padding: 1rem;
+        }
+        .container { max-width: 800px; width: 100%; }
+        .header { text-align: center; margin: 1rem 0; background: rgba(255,255,255,.03); backdrop-filter: blur(20px); border-radius: 20px; padding: 1.5rem; border: 1px solid rgba(255,255,255,.1);}
+        .header h1 { font-size: 2.5rem; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: .5rem; font-weight: 800;}
+        .header p { color: #cbd5e1; font-size: 1.125rem; margin-bottom: 1rem;}
+        .creator { display: inline-flex; align-items: center; gap: .5rem; padding: .5rem 1rem; background: rgba(99,102,241,.1); border: 1px solid rgba(99,102,241,.2); border-radius: 50px; font-size: .875rem; color: #6366f1; font-weight: 500;}
+        .upload-section { background: rgba(255,255,255,.03); backdrop-filter: blur(20px); border-radius: 20px; padding: 2rem; border: 1px solid rgba(255,255,255,.1);}
+        .upload-area { border: 2px dashed rgba(99,102,241,.3); border-radius: 16px; padding: 3rem 2rem; text-align: center; transition: all .3s ease; cursor: pointer; background: rgba(99,102,241,.02);}
+        .upload-area:hover, .upload-area.dragover { border-color: #6366f1; background: rgba(99,102,241,.05); transform: scale(1.01);}
+        .upload-icon { font-size: 3rem; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 1rem;}
+        .upload-text { font-size: 1.25rem; margin-bottom: .5rem; font-weight: 600; color: #f8fafc;}
+        .upload-subtext { color: #64748b; font-size: .875rem;}
+        .file-info { margin-top: 1rem; padding: .5rem 1rem; background: rgba(245,158,11,.1); border: 1px solid rgba(245,158,11,.2); border-radius: 10px; color: #f59e0b; font-size: .75rem; font-weight: 500; display: inline-block;}
+        #videoInput { display: none; }
+        .upload-btn { width: 100%; padding: 1.25rem 2rem; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); border: none; border-radius: 14px; color: #fff; font-size: 1.125rem; font-weight: 600; cursor: pointer; transition: all .3s ease; display: flex; align-items: center; justify-content: center; gap: .5rem; margin-top: 2rem;}
+        .upload-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(99,102,241,.3);}
+        .upload-btn:disabled { opacity: .6; cursor: not-allowed; transform: none;}
+        .progress-container { display: none; margin: 2rem 0; background: rgba(255,255,255,.03); border-radius: 16px; padding: 2rem; border: 1px solid rgba(255,255,255,.1);}
+        .progress-bar { width: 100%; height: 10px; background: #1a1a20; border-radius: 5px; overflow: hidden; margin-bottom: 1rem;}
+        .progress-fill { height: 100%; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); width: 0%; transition: width .3s ease;}
+        .progress-text { text-align: center; color: #cbd5e1; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: .5rem;}
+        .spinner { width: 20px; height: 20px; border: 2px solid rgba(255,255,255,.1); border-top: 2px solid #6366f1; border-radius: 50%; animation: spin 1s linear infinite;}
+        .result-container { display: none; background: rgba(16,185,129,.1); border: 1px solid rgba(16,185,129,.3); border-radius: 16px; padding: 2rem; margin: 2rem 0; text-align: center;}
+        .result-container h3 { color: #10b981; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: center; gap: .5rem; font-size: 1.25rem; font-weight: 600;}
+        .result-details { display: flex; justify-content: center; align-items: stretch; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap;}
+        .result-item { background: rgba(255,255,255,.03); padding: 1.5rem; border-radius: 12px; border: 1px solid rgba(255,255,255,.1); flex: 1; min-width: 250px; max-width: 350px; word-break: break-all;}
+        .result-item a { color: #10b981; text-decoration: none; word-break: break-all; display: inline-block;}
+        .result-item a:hover { text-decoration: underline;}
+        .download-btn { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #fff; padding: 1rem 2rem; border: none; border-radius: 12px; cursor: pointer; font-size: 1rem; font-weight: 600; transition: all .3s ease; display: inline-flex; align-items: center; gap: .5rem; text-decoration: none; margin-top: 1rem;}
+        .download-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(16,185,129,.3);}
+        .error-message { background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.3); color: #fca5a5; padding: 1rem 1.5rem; border-radius: 12px; margin: 1rem 0; display: none; align-items: center; gap: .5rem; font-weight: 500;}
+        .error-message.show { display: flex; }
+        .info-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; max-width: 800px; width: 100%; margin: 2rem auto; padding: 0 1rem;}
+        .info-card { background: rgba(255,255,255,.03); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,.1); border-radius: 12px; padding: 1.5rem; text-align: center; transition: all .3s ease;}
+        .info-card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(99,102,241,.2); border-color: rgba(99,102,241,.3);}
+        .info-card .icon { font-size: 2rem; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: .75rem;}
+        .info-card h2 { font-size: 1.125rem; font-weight: 600; color: #f8fafc; margin-bottom: .5rem;}
+        .info-card p { font-size: .875rem; color: #cbd5e1;}
+        .footer { background: rgba(255,255,255,.03); backdrop-filter: blur(20px); border-top: 1px solid rgba(255,255,255,.1); padding: 1.5rem 0;}
+        .footer-content { max-width: 800px; margin: 0 auto; text-align: center; padding: 0 2rem;}
+        .footer-links { display: flex; justify-content: center; gap: 2rem; margin-bottom: 1.5rem; flex-wrap: wrap;}
+        .footer-links a { color: #6366f1; text-decoration: none; transition: all .3s ease; display: flex; align-items: center; gap: .5rem; padding: .5rem 1rem; border-radius: 10px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.03); font-weight: 500;}
+        .footer-links a:hover { color: #8b5cf6; transform: translateY(-2px); background: rgba(255,255,255,.08); border-color: rgba(99,102,241,.3);}
+        .footer-text { color: #64748b; font-size: .875rem; line-height: 1.6;}
+        .highlight { color: #6366f1; font-weight: 600;}
+        @keyframes spin { from { transform: rotate(0deg);} to { transform: rotate(360deg);} }
+        @media (max-width: 768px) {
+            .container { padding: .75rem }
+            .header { margin: 0.5rem 0; padding: 1rem }
+            .header h1 { font-size: 2rem }
+            .upload-section { padding: 1.5rem }
+            .upload-area { padding: 2rem 1rem }
+            .upload-icon { font-size: 2.5rem }
+            .result-details { flex-direction: column; align-items: center;}
+            .result-item { width: 100%; max-width: 100%;}
+            .info-cards { grid-template-columns: 1fr; padding: 0 .75rem; margin: 1rem auto;}
+            .footer { padding: 1rem 0 }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-content">
+        <div class="container">
+            <div class="header">
+                <h1><i class="fas fa-volume-up"></i> Video to Audio Converter</h1>
+                <p>Convert your videos to audio with advanced AI technology</p>
+                <div class="creator">
+                    <i class="fas fa-code"></i> Created by <strong>BJ_Devs</strong>
+                </div>
+            </div>
+            <div class="upload-section">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon"><i class="fas fa-cloud-upload-alt"></i></div>
+                    <div class="upload-text">Select or Drag &amp; Drop Video</div>
+                    <div class="upload-subtext">Supports MP4, AVI, MOV, MKV, WMV</div>
+                    <div class="file-info"><i class="fas fa-info-circle"></i> Maximum file size: 250MB</div>
+                    <input type="file" id="videoInput" accept="video/mp4,video/avi,video/mov,video/mkv,video/wmv">
+                </div>
+                <button class="upload-btn" id="uploadBtn"><i class="fas fa-rocket"></i> Convert to Audio</button>
+                <div class="error-message" id="errorMessage"><i class="fas fa-exclamation-triangle"></i><span></span></div>
+                <div class="progress-container" id="progressContainer">
+                    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+                    <div class="progress-text" id="progressText"><div class="spinner"></div><span>Processing video...</span></div>
+                </div>
+                <div class="result-container" id="resultContainer">
+                    <h3><i class="fas fa-check-circle"></i> Conversion Successful!</h3>
+                    <div class="result-details" id="resultDetails"></div>
+                </div>
+            </div>
+        </div>
+        <div class="info-cards">
+            <div class="info-card"><div class="icon"><i class="fas fa-cogs"></i></div><h2>How It Works</h2><p>Upload a video file, and our AI-powered system converts it to high-quality audio in seconds.</p></div>
+            <div class="info-card"><div class="icon"><i class="fas fa-mobile-alt"></i></div><h2>Responsive Design</h2><p>Optimized for seamless use on mobile devices and desktops with a consistent experience.</p></div>
+            <div class="info-card"><div class="icon"><i class="fas fa-lock"></i></div><h2>Secure Uploads</h2><p>Videos are securely uploaded via tmpfiles.org and processed without permanent storage.</p></div>
+            <div class="info-card"><div class="icon"><i class="fas fa-star"></i></div><h2>Best Results</h2><p>Use MP4, AVI, MOV, MKV, or WMV files up to 250MB for optimal audio conversion.</p></div>
+        </div>
+    </div>
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-links">
+                <a href="https://whatsapp.com/channel/0029VbAjse5B4hdObt2BdE2u" target="_blank"><i class="fas fa-whatsapp"></i> WHATSAP</a>
+                <a href="#" onclick="showInfo()"><i class="fas fa-info-circle"></i> Info</a>
+            </div>
+            <div class="footer-text">
+                &copy; 2025 <span class="highlight">Video to Audio Converter</span> - Powered by <span class="highlight">TOUSEEF-HACKER</span><br>
+                Advanced AI Video to Audio Conversion
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
